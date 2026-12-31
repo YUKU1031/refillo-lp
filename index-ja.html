@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refillo（リフィロ）— Shopify × Klaviyo / LINE 向け 1タップ再注文カート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --surface-sub: #f4f4f5;
+    --navy: #0f172a;
+    --navy-2: #1e293b;
+    --coral: #f97316;
+    --coral-dark: #ea580c;
+    --coral-soft: #fff7ed;
+    --border: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --ink: #09090b;
+    --ink-2: #52525b;
+    --ink-3: #71717a;
+    --sans: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    font-size: 14px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: 58px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+  }
+  .nav-inner { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand-mark {
+    width: 24px; height: 24px;
+    background: var(--navy);
+    color: #fff;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    border-bottom: 2px solid var(--coral);
+  }
+  .nav-links { display: flex; align-items: center; gap: 20px; }
+  .nav-links a { font-size: 13px; color: var(--ink-2); text-decoration: none; font-weight: 500; }
+  .nav-btn {
+    background: var(--navy);
+    color: #fff !important;
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-weight: 700 !important;
+  }
+
+  .hero { padding: 60px 0 48px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 36px;
+    align-items: center;
+  }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+  .meta-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--coral);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+  }
+  h1 {
+    font-size: clamp(28px, 3.8vw, 40px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+  h1 span { color: var(--coral); }
+  .hero-sub { font-size: 15px; color: var(--ink-2); margin-bottom: 24px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    background: var(--coral);
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .hero-proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .demo-shell {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+  }
+  .demo-bar {
+    background: var(--navy);
+    color: #cbd5e1;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .demo-dots { display: flex; gap: 5px; }
+  .demo-dots i { width: 8px; height: 8px; border-radius: 50%; background: #475569; display: block; }
+  .demo-body { padding: 18px; }
+  .demo-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--coral-dark);
+    background: var(--coral-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .demo-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+  .demo-note { font-size: 12px; color: var(--ink-2); margin-bottom: 12px; }
+  .oos-banner {
+    background: #fefce8;
+    border: 1px solid #fde047;
+    color: #854d0e;
+    font-size: 11px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    margin-bottom: 12px;
+  }
+  .demo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin-bottom: 8px;
+  }
+  .demo-item-name { font-size: 13px; font-weight: 700; }
+  .demo-item-meta { font-size: 11px; color: var(--ink-3); }
+  .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+  .qty-btn {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-sub);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .demo-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 12px 0;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .demo-cta {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  section { padding: 52px 0; border-top: 1px solid var(--border); }
+  .sec-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--coral-dark);
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .sec-title { font-size: 24px; font-weight: 800; margin-bottom: 10px; }
+  .sec-sub { font-size: 14px; color: var(--ink-2); max-width: 660px; margin-bottom: 26px; }
+
+  .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+  @media (max-width: 780px) { .split-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .card-num { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--coral); margin-bottom: 6px; }
+  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+  .card p { font-size: 13px; color: var(--ink-2); }
+
+  pre.code-box {
+    background: var(--navy);
+    color: #e2e8f0;
+    padding: 18px;
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    overflow-x: auto;
+    line-height: 1.55;
+  }
+  .k-key { color: #93c5fd; }
+  .k-str { color: #fdba74; }
+  .k-num { color: #86efac; }
+
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    min-width: 600px;
+  }
+  th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
+  th { background: var(--surface-sub); font-weight: 700; font-size: 12px; color: var(--ink-2); }
+  tr.highlight td { background: var(--coral-soft); font-weight: 600; }
+  tr.highlight td:first-child { color: var(--coral-dark); font-weight: 800; }
+
+  .calc-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 24px;
+    align-items: center;
+  }
+  @media (max-width: 760px) { .calc-box { grid-template-columns: 1fr; } }
+  .slider-row { margin-bottom: 16px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  input[type="range"] { width: 100%; accent-color: var(--coral); }
+  .calc-out { background: var(--navy); color: #fff; border-radius: 10px; padding: 20px; }
+  .calc-out-label { font-size: 12px; color: #94a3b8; }
+  .calc-out-val { font-size: 30px; font-weight: 800; color: var(--coral); margin: 4px 0 10px; }
+  .calc-out-meta { font-family: var(--mono); font-size: 11px; color: #cbd5e1; }
+
+  .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 740px; }
+  @media (max-width: 640px) { .pricing-grid { grid-template-columns: 1fr; } }
+  .p-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 26px; }
+  .p-card.pro { border: 2px solid var(--coral); }
+  .p-name { font-size: 15px; font-weight: 700; }
+  .p-price { font-size: 32px; font-weight: 800; margin: 8px 0 14px; }
+  .p-price span { font-size: 13px; font-weight: 500; color: var(--ink-3); }
+  .p-list { list-style: none; font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; gap: 8px; }
+
+  .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .faq-grid { grid-template-columns: 1fr; } }
+  .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .faq-item h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .faq-item p { font-size: 13px; color: var(--ink-2); }
+
+  footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 12.5px; color: var(--ink-3); }
+  .foot-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .foot-links a { color: var(--ink-2); text-decoration: none; margin-left: 16px; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a class="brand" href="#">
+      <span class="brand-mark">R</span>
+      <span>Refillo</span>
+    </a>
+    <div class="nav-links">
+      <a href="#how">仕組み</a>
+      <a href="#compare">比較</a>
+      <a href="#roi">ROI試算</a>
+      <a href="#pricing">料金</a>
+      <a class="nav-btn" href="#pricing">14日間無料で試す</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="meta-line">
+          <span class="live-dot"></span>
+          <span>SHOPIFY × KLAVIYO / LINE 連携</span>
+        </div>
+        <h1>いつもの商品を、<span>1タップで再注文</span>。</h1>
+        <p class="hero-sub">
+          コスメ・サプリ・コーヒー・ペット用品などの消耗品EC向け。定期購入を押し付けず、商品ごとの消費サイクルに合わせてKlaviyoやLINEへ自動通知。ログイン不要・在庫切れ自動スキップの専用再注文ページでリピート売上を伸ばします。
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#pricing">14日間無料で試す（定額$39/月）</a>
+          <a class="btn-secondary" href="#how">連携の仕組みを見る</a>
+        </div>
+        <div class="hero-proof">
+          <span>✓ 個人情報（PII）非保持</span>
+          <span>✓ 既存メール/LINEをそのまま活用</span>
+          <span>✓ 従量課金なしの完全定額</span>
+        </div>
+      </div>
+
+      <div class="demo-shell">
+        <div class="demo-bar">
+          <div class="demo-dots"><i></i><i></i><i></i></div>
+          <span>yourstore.com/apps/refillo/r/9f3a...</span>
+          <span>ログイン不要</span>
+        </div>
+        <div class="demo-body">
+          <span class="demo-pill">実際に動かせるデモ</span>
+          <div class="demo-title">いつもの商品をご用意しました</div>
+          <div class="demo-note">数量を調整して、ログインなしで1タップ決済できます（再注文5%OFF自動適用）。</div>
+          <div class="oos-banner">
+            在庫切れの1商品を自動で除外しました：<strong>トラベルミスト (30ml)</strong>
+          </div>
+
+          <div class="demo-item">
+            <div>
+              <div class="demo-item-name">デイリー保湿セラム (30ml)</div>
+              <div class="demo-item-meta">¥4,800 · 30日サイクル</div>
+            </div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="adj('a', -1)">-</button>
+              <strong id="qty-a">1</strong>
+              <button class="qty-btn" onclick="adj('a', 1)">+</button>
+            </div>
+          </div>
+
+          <div class="demo-item">
+            <div>
+              <div class="demo-item-name">ジェントル洗顔フォーム (150ml)</div>
+              <div class="demo-item-meta">¥2,800 · 45日サイクル</div>
+            </div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="adj('b', -1)">-</button>
+              <strong id="qty-b">1</strong>
+              <button class="qty-btn" onclick="adj('b', 1)">+</button>
+            </div>
+          </div>
+
+          <div class="demo-total">
+            <span>小計（再注文5%OFF適用後）</span>
+            <span id="demo-sub">¥7,220</span>
+          </div>
+          <button class="demo-cta" onclick="alert('カート復元＋クーポン自動適用＋ROI計測トークン付きでShopify決済画面へ遷移します！')">
+            1タップで決済へ進む →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="sec-eyebrow">WORKFLOW</div>
+    <h2 class="sec-title">今のKlaviyo・LINEはそのまま。再注文の手間だけ消す。</h2>
+    <p class="sec-sub">メール配信ツールを乗り換える必要はありません。Refilloは「消費周期の計算」と「1タップ再注文ページ」だけに特化した相棒アプリです。</p>
+    <div class="split-2">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div class="card-num">01 / 商品ごとの周期設定</div>
+          <h3>SKU単位で消費日数を管理</h3>
+          <p>化粧水は30日、洗顔は45日など商品ごとに設定可能。消耗品以外の商品はワンクリックで対象外にできます。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">02 / 既存ツールへ自動通知</div>
+          <h3>Klaviyo / Shopify FlowへURLを送信</h3>
+          <p>注文ごとに有効期限つきの再注文URLを発行し、Klaviyoのカスタムイベントへ自動連携します。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">03 / ROIを自動で可視化</div>
+          <h3>再注文売上を管理画面で把握</h3>
+          <p>すべてのリンクに計測トークンが付くため、「今月Refillo経由でいくら売れたか」が一目で分かります。</p>
+        </div>
+      </div>
+
+      <pre class="code-box"><span style="color:#64748b">// Klaviyoへ自動送信されるイベント</span>
+{
+  <span class="k-key">"metric"</span>: <span class="k-str">"Refillo Reorder Link Ready"</span>,
+  <span class="k-key">"properties"</span>: {
+    <span class="k-key">"reorder_url"</span>: <span class="k-str">"https://yourstore.com/apps/refillo/r/9f3a8c..."</span>,
+    <span class="k-key">"cycle_days"</span>: <span class="k-num">30</span>,
+    <span class="k-key">"primary_product"</span>: <span class="k-str">"デイリー保湿セラム"</span>,
+    <span class="k-key">"item_count"</span>: <span class="k-num">2</span>
+  }
+}</pre>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="sec-eyebrow">COMPARISON</div>
+    <h2 class="sec-title">中小D2Cに最適な「完全定額・月$39」</h2>
+    <p class="sec-sub">大企業向けツールは月額数万円〜。標準リンクは在庫切れでエラーになる。Refilloはその間のベストバランスです。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>選択肢</th>
+            <th>月額料金</th>
+            <th>在庫切れ自動スキップ</th>
+            <th>Klaviyo併用</th>
+            <th>ROI計測</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Shopify標準 Cart Permalink</td>
+            <td>無料</td>
+            <td>非対応（カートが壊れる）</td>
+            <td>手動Liquid実装</td>
+            <td>なし</td>
+          </tr>
+          <tr>
+            <td>自前メール送信型アプリ</td>
+            <td>$12〜$199/月</td>
+            <td>一部対応</td>
+            <td>機能が重複</td>
+            <td>簡易のみ</td>
+          </tr>
+          <tr>
+            <td>大企業向けリテンション（Repeat）</td>
+            <td>$200〜$1,000+/月</td>
+            <td>対応</td>
+            <td>対応</td>
+            <td>対応</td>
+          </tr>
+          <tr class="highlight">
+            <td>Refillo（リフィロ）</td>
+            <td>完全定額 $39/月（無制限）</td>
+            <td>対応（リアルタイムAPI）</td>
+            <td>相棒として完全連携</td>
+            <td>対応（30日ROI）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="roi">
+    <div class="sec-eyebrow">ROI SIMULATOR</div>
+    <h2 class="sec-title">1件の再注文で、月額費用の元が取れます。</h2>
+    <p class="sec-sub">スライダーを動かして、あなたのストアで増える月間リピート売上を試算してみてください。</p>
+    <div class="calc-box">
+      <div>
+        <div class="slider-row">
+          <div class="slider-head"><span>月間注文件数</span><span id="lbl-orders">300件</span></div>
+          <input type="range" id="in-orders" min="50" max="2000" step="50" value="300" oninput="calcRoi()">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>平均注文単価（AOV）</span><span id="lbl-aov">¥7,500</span></div>
+          <input type="range" id="in-aov" min="2000" max="25000" step="500" value="7500" oninput="calcRoi()">
+        </div>
+        <div class="slider-row" style="margin-bottom:0;">
+          <div class="slider-head"><span>リピート上乗せ率</span><span id="lbl-lift">5%</span></div>
+          <input type="range" id="in-lift" min="2" max="15" step="1" value="5" oninput="calcRoi()">
+        </div>
+      </div>
+      <div class="calc-out">
+        <div class="calc-out-label">想定される月間リピート売上アップ</div>
+        <div class="calc-out-val" id="out-rev">¥112,500</div>
+        <div class="calc-out-meta" id="out-mult">月額費用（約¥5,850）の 19.2倍 のリターン</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="sec-eyebrow">PRICING</div>
+    <h2 class="sec-title">売上が伸びても値上がりしない、安心の定額制。</h2>
+    <p class="sec-sub">まずは月30件までの無料プラン、または14日間無料トライアルから始められます。</p>
+    <div class="pricing-grid">
+      <div class="p-card">
+        <div class="p-name">Free</div>
+        <div class="p-price">$0 <span>/ 月</span></div>
+        <ul class="p-list">
+          <li>✓ 月30件までの再注文リンク発行</li>
+          <li>✓ ログイン不要の専用再注文ページ</li>
+          <li>✓ 在庫切れ商品の自動スキップ</li>
+          <li>✓ 30日間のROIダッシュボード</li>
+        </ul>
+      </div>
+      <div class="p-card pro">
+        <div class="p-name">Pro</div>
+        <div class="p-price">$39 <span>/ 月（14日間無料）</span></div>
+        <ul class="p-list">
+          <li>✓ 再注文リンク発行 <strong>無制限</strong></li>
+          <li>✓ 商品ごとの消費サイクル設定</li>
+          <li>✓ Klaviyoイベント自動発火＆割引適用</li>
+          <li>✓ 従量課金なしの完全定額</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-eyebrow">FAQ</div>
+    <h2 class="sec-title">よくある質問</h2>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h4>顧客の氏名や住所などの個人情報は保存されますか？</h4>
+        <p>いいえ。Refilloのデータベースには顧客の氏名・住所・電話番号・メールアドレスを一切保存しません。再注文ページにも個人情報は表示されません。</p>
+      </div>
+      <div class="faq-item">
+        <h4>Shopify Plusが必要ですか？</h4>
+        <p>不要です。Basic・Shopify・Advanced・Plusのすべてのプランでそのまま動作します。</p>
+      </div>
+      <div class="faq-item">
+        <h4>前回買った商品が在庫切れになっていたら？</h4>
+        <p>リンクを開いた瞬間にShopifyの最新在庫を確認し、在庫切れのバリエーションだけを自動除外して決済できるようにします。</p>
+      </div>
+      <div class="faq-item">
+        <h4>KlaviyoやLINEから乗り換える必要がありますか？</h4>
+        <p>不要です。今お使いのKlaviyoやLINEの配信に再注文URLを差し込むだけで、CVRを引き上げられます。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-inner">
+      <div>&copy; 2026 YUKU LLC — Refillo: 1-Tap Reorder Cart</div>
+      <div class="foot-links">
+        <a href="https://refillo-app.onrender.com/privacy">プライバシーポリシー</a>
+        <a href="https://refillo-app.onrender.com/support">サポート</a>
+        <a href="mailto:info@yuku-jp.com">info@yuku-jp.com</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  const state = { a: 1, b: 1 };
+  function adj(k, d) {
+    state[k] = Math.max(0, state[k] + d);
+    document.getElementById('qty-' + k).textContent = state[k];
+    const sub = Math.round((state.a * 4800 + state.b * 2800) * 0.95);
+    document.getElementById('demo-sub').textContent = '¥' + sub.toLocaleString();
+  }
+  function calcRoi() {
+    const orders = Number(document.getElementById('in-orders').value);
+    const aov = Number(document.getElementById('in-aov').value);
+    const lift = Number(document.getElementById('in-lift').value);
+    document.getElementById('lbl-orders').textContent = orders.toLocaleString() + '件';
+    document.getElementById('lbl-aov').textContent = '¥' + aov.toLocaleString();
+    document.getElementById('lbl-lift').textContent = lift + '%';
+    const rev = Math.round(orders * aov * (lift / 100));
+    const mult = (rev / 5850).toFixed(1);
+    document.getElementById('out-rev').textContent = '¥' + rev.toLocaleString();
+    document.getElementById('out-mult').textContent = '月額費用（約¥5,850）の ' + mult + '倍 のリターン';
+  }
+</script>
+</body>
+</html>

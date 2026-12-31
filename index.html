@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refillo — 1-Tap Reorder Cart &amp; Replenishment Companion for Shopify + Klaviyo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --surface-sub: #f4f4f5;
+    --navy: #0f172a;
+    --navy-2: #1e293b;
+    --coral: #f97316;
+    --coral-dark: #ea580c;
+    --coral-soft: #fff7ed;
+    --green: #10b981;
+    --border: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --ink: #09090b;
+    --ink-2: #52525b;
+    --ink-3: #71717a;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    font-size: 14px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: 58px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+  }
+  .nav-inner { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--ink);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+  .brand-mark {
+    width: 24px; height: 24px;
+    background: var(--navy);
+    color: #fff;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    border-bottom: 2px solid var(--coral);
+  }
+  .nav-links { display: flex; align-items: center; gap: 22px; }
+  .nav-links a { font-size: 13px; color: var(--ink-2); text-decoration: none; font-weight: 500; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-btn {
+    background: var(--navy);
+    color: #fff !important;
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-weight: 600 !important;
+  }
+  .nav-btn:hover { background: var(--navy-2); }
+
+  /* Hero */
+  .hero { padding: 64px 0 48px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 36px;
+    align-items: center;
+  }
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; }
+  }
+  .meta-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--coral);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+  }
+  h1 {
+    font-size: clamp(32px, 4.2vw, 44px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+  h1 span { color: var(--coral); }
+  .hero-sub {
+    font-size: 15.5px;
+    color: var(--ink-2);
+    margin-bottom: 24px;
+    line-height: 1.65;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--coral);
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .btn-primary:hover { background: var(--coral-dark); }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .hero-proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  /* Interactive Demo Card */
+  .demo-shell {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+  }
+  .demo-bar {
+    background: var(--navy);
+    color: #cbd5e1;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .demo-dots { display: flex; gap: 5px; }
+  .demo-dots i { width: 8px; height: 8px; border-radius: 50%; background: #475569; display: block; }
+  .demo-body { padding: 18px; }
+  .demo-pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--coral-dark);
+    background: var(--coral-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .demo-title { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+  .demo-note { font-size: 12px; color: var(--ink-2); margin-bottom: 12px; }
+  .oos-banner {
+    background: #fefce8;
+    border: 1px solid #fde047;
+    color: #854d0e;
+    font-size: 11px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    margin-bottom: 12px;
+  }
+  .demo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin-bottom: 8px;
+  }
+  .demo-item-name { font-size: 13px; font-weight: 700; }
+  .demo-item-meta { font-size: 11px; color: var(--ink-3); }
+  .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+  .qty-btn {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-sub);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .demo-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 12px 0;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .demo-cta {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .demo-cta:hover { background: var(--navy-2); }
+
+  /* Sections */
+  section { padding: 56px 0; border-top: 1px solid var(--border); }
+  .sec-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--coral-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .sec-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin-bottom: 10px;
+  }
+  .sec-sub { font-size: 14.5px; color: var(--ink-2); max-width: 640px; margin-bottom: 28px; }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 760px) { .grid-3 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .card-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--coral);
+    margin-bottom: 8px;
+  }
+  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .card p { font-size: 13px; color: var(--ink-2); }
+
+  /* Code / Klaviyo Preview */
+  .split-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  @media (max-width: 780px) { .split-2 { grid-template-columns: 1fr; } }
+  pre.code-box {
+    background: var(--navy);
+    color: #e2e8f0;
+    padding: 18px;
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    overflow-x: auto;
+    line-height: 1.55;
+  }
+  .k-key { color: #93c5fd; }
+  .k-str { color: #fdba74; }
+  .k-num { color: #86efac; }
+
+  /* Comparison Table */
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    min-width: 600px;
+  }
+  th, td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-size: 13px;
+  }
+  th { background: var(--surface-sub); font-weight: 700; font-size: 12px; color: var(--ink-2); }
+  tr.highlight td { background: var(--coral-soft); font-weight: 600; }
+  tr.highlight td:first-child { color: var(--coral-dark); font-weight: 800; }
+
+  /* ROI Calculator */
+  .calc-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 24px;
+    align-items: center;
+  }
+  @media (max-width: 760px) { .calc-box { grid-template-columns: 1fr; } }
+  .slider-row { margin-bottom: 16px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  input[type="range"] { width: 100%; accent-color: var(--coral); }
+  .calc-out {
+    background: var(--navy);
+    color: #fff;
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .calc-out-label { font-size: 12px; color: #94a3b8; }
+  .calc-out-val { font-size: 32px; font-weight: 800; color: var(--coral); margin: 4px 0 12px; }
+  .calc-out-meta { font-family: var(--mono); font-size: 11px; color: #cbd5e1; }
+
+  /* Pricing */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 740px;
+  }
+  @media (max-width: 640px) { .pricing-grid { grid-template-columns: 1fr; } }
+  .p-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px;
+  }
+  .p-card.pro { border: 2px solid var(--coral); }
+  .p-name { font-size: 15px; font-weight: 700; }
+  .p-price { font-size: 34px; font-weight: 800; margin: 8px 0 14px; letter-spacing: -0.03em; }
+  .p-price span { font-size: 13px; font-weight: 500; color: var(--ink-3); }
+  .p-list { list-style: none; font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; gap: 8px; }
+
+  /* FAQ */
+  .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .faq-grid { grid-template-columns: 1fr; } }
+  .faq-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .faq-item h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .faq-item p { font-size: 13px; color: var(--ink-2); }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .foot-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .foot-links a { color: var(--ink-2); text-decoration: none; margin-left: 16px; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a class="brand" href="#">
+      <span class="brand-mark">R</span>
+      <span>Refillo</span>
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#compare">Compare</a>
+      <a href="#roi">ROI</a>
+      <a href="#pricing">Pricing</a>
+      <a class="nav-btn" href="#pricing">Start 14-Day Free Trial</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="meta-line">
+          <span class="live-dot"></span>
+          <span>SHOPIFY APP PROXY + KLAVIYO COMPANION</span>
+        </div>
+        <h1>Turn one-time buyers into <span>1-tap reorders</span>.</h1>
+        <p class="hero-sub">
+          Built for skincare, supplement, coffee, and pet brands. Refillo calculates per-product replenishment cycles, triggers your existing Klaviyo flows, and opens a login-free 1-tap reorder page on your own domain — with live out-of-stock skipping.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#pricing">Install on Shopify — $39/mo flat</a>
+          <a class="btn-secondary" href="#how">See how Klaviyo connects</a>
+        </div>
+        <div class="hero-proof">
+          <span>✓ Zero PII stored</span>
+          <span>✓ No duplicate email sender</span>
+          <span>✓ Flat $39/mo unlimited</span>
+        </div>
+      </div>
+
+      <!-- Interactive Live Demo -->
+      <div class="demo-shell">
+        <div class="demo-bar">
+          <div class="demo-dots"><i></i><i></i><i></i></div>
+          <span>yourstore.com/apps/refillo/r/9f3a...</span>
+          <span>NO LOGIN</span>
+        </div>
+        <div class="demo-body">
+          <span class="demo-pill">LIVE INTERACTIVE PREVIEW</span>
+          <div class="demo-title">Your Usual Items Are Ready</div>
+          <div class="demo-note">Adjust quantities and check out in 1 tap. 5% reorder perk auto-applied.</div>
+          <div class="oos-banner">
+            Auto-skipped 1 out-of-stock item: <strong>Travel Mist (30ml)</strong> — checkout stays clean.
+          </div>
+
+          <div class="demo-item">
+            <div>
+              <div class="demo-item-name">Daily Hydrating Serum (30ml)</div>
+              <div class="demo-item-meta">$42.00 · 30-day cycle</div>
+            </div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="adj('a', -1)">-</button>
+              <strong id="qty-a">1</strong>
+              <button class="qty-btn" onclick="adj('a', 1)">+</button>
+            </div>
+          </div>
+
+          <div class="demo-item">
+            <div>
+              <div class="demo-item-name">Gentle Foaming Cleanser (150ml)</div>
+              <div class="demo-item-meta">$24.00 · 45-day cycle</div>
+            </div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="adj('b', -1)">-</button>
+              <strong id="qty-b">1</strong>
+              <button class="qty-btn" onclick="adj('b', 1)">+</button>
+            </div>
+          </div>
+
+          <div class="demo-total">
+            <span>Estimated Subtotal (5% OFF applied)</span>
+            <span id="demo-sub">$62.70</span>
+          </div>
+          <button class="demo-cta" onclick="alert('Redirects straight to Shopify Checkout with cart + discount + refillo_token attached!')">
+            Checkout in 1 Tap →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <section id="how">
+    <div class="sec-eyebrow">Workflow</div>
+    <h2 class="sec-title">Keep Klaviyo. Fix the reorder friction.</h2>
+    <p class="sec-sub">You already pay for Klaviyo or Shopify Flow. Refillo never replaces your email stack — it plugs in the missing replenishment math and 1-tap cart UX.</p>
+    <div class="split-2">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div class="card-num">01 / SET PRODUCT CYCLES</div>
+          <h3>Per-SKU replenishment timing</h3>
+          <p>Assign 30, 45, or 60-day cycles to consumable SKUs and disable non-consumables in one click.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">02 / TRIGGER KLAVIYO OR FLOW</div>
+          <h3>Automatic reorder_url payload</h3>
+          <p>Refillo fires a clean custom event with each order&apos;s expiring, PII-free reorder link straight into your existing flow.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">03 / TRACK REAL ROI</div>
+          <h3>Attributed reorder revenue</h3>
+          <p>Every checkout carries a <code>refillo_token</code> attribute so you see exact reorder revenue, orders, and CVR.</p>
+        </div>
+      </div>
+
+      <pre class="code-box"><span style="color:#64748b">// Event fired automatically to Klaviyo</span>
+{
+  <span class="k-key">"metric"</span>: <span class="k-str">"Refillo Reorder Link Ready"</span>,
+  <span class="k-key">"properties"</span>: {
+    <span class="k-key">"reorder_url"</span>: <span class="k-str">"https://yourstore.com/apps/refillo/r/9f3a8c..."</span>,
+    <span class="k-key">"cycle_days"</span>: <span class="k-num">30</span>,
+    <span class="k-key">"primary_product"</span>: <span class="k-str">"Daily Hydrating Serum"</span>,
+    <span class="k-key">"item_count"</span>: <span class="k-num">2</span>
+  }
+}</pre>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section id="compare">
+    <div class="sec-eyebrow">Comparison</div>
+    <h2 class="sec-title">Built for the $39/mo sweet spot.</h2>
+    <p class="sec-sub">Enterprise reorder tools charge hundreds per month. DIY Cart Permalinks break on out-of-stock SKUs. Refillo sits cleanly in the middle.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Solution</th>
+            <th>Pricing</th>
+            <th>Out-of-Stock Skip</th>
+            <th>Works With Klaviyo</th>
+            <th>ROI Tracking</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>DIY Cart Permalinks</td>
+            <td>$0</td>
+            <td>No (breaks cart)</td>
+            <td>Manual Liquid code</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td>Standalone Email Reorder Apps</td>
+            <td>$12–$199/mo</td>
+            <td>Partial</td>
+            <td>Competes with Klaviyo</td>
+            <td>Basic</td>
+          </tr>
+          <tr>
+            <td>Enterprise Reorder Suites (Repeat)</td>
+            <td>$200–$1,000+/mo</td>
+            <td>Yes</td>
+            <td>Yes</td>
+            <td>Yes</td>
+          </tr>
+          <tr class="highlight">
+            <td>Refillo</td>
+            <td>Flat $39/mo (Unlimited)</td>
+            <td>Yes (Live GraphQL)</td>
+            <td>Native Companion</td>
+            <td>Yes (30-Day ROI)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ROI Calculator -->
+  <section id="roi">
+    <div class="sec-eyebrow">ROI Estimator</div>
+    <h2 class="sec-title">Pays for itself on the very first reorder.</h2>
+    <p class="sec-sub">Estimate how much extra monthly repeat revenue Refillo can unlock for your store.</p>
+    <div class="calc-box">
+      <div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Monthly Orders</span><span id="lbl-orders">400</span></div>
+          <input type="range" id="in-orders" min="50" max="2000" step="50" value="400" oninput="calcRoi()">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Average Order Value (AOV)</span><span id="lbl-aov">$65</span></div>
+          <input type="range" id="in-aov" min="20" max="200" step="5" value="65" oninput="calcRoi()">
+        </div>
+        <div class="slider-row" style="margin-bottom:0;">
+          <div class="slider-head"><span>Extra Repeat Lift</span><span id="lbl-lift">5%</span></div>
+          <input type="range" id="in-lift" min="2" max="15" step="1" value="5" oninput="calcRoi()">
+        </div>
+      </div>
+      <div class="calc-out">
+        <div class="calc-out-label">Estimated Extra Monthly Reorder Revenue</div>
+        <div class="calc-out-val" id="out-rev">$1,300</div>
+        <div class="calc-out-meta" id="out-mult">33.3× return on $39/mo flat subscription</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing">
+    <div class="sec-eyebrow">Pricing</div>
+    <h2 class="sec-title">Flat pricing. Zero revenue tax.</h2>
+    <p class="sec-sub">Start free with up to 30 reorder links/month. Upgrade to unlimited for a flat $39/month as you scale.</p>
+    <div class="pricing-grid">
+      <div class="p-card">
+        <div class="p-name">Free</div>
+        <div class="p-price">$0 <span>/ month</span></div>
+        <ul class="p-list">
+          <li>✓ Up to 30 reorder links / month</li>
+          <li>✓ Login-free App Proxy reorder page</li>
+          <li>✓ Live out-of-stock skipping</li>
+          <li>✓ 30-day ROI dashboard</li>
+        </ul>
+      </div>
+      <div class="p-card pro">
+        <div class="p-name">Pro</div>
+        <div class="p-price">$39 <span>/ month · 14-day free trial</span></div>
+        <ul class="p-list">
+          <li>✓ <strong>Unlimited</strong> reorder links &amp; orders</li>
+          <li>✓ Per-product replenishment cycles</li>
+          <li>✓ Klaviyo event triggers &amp; auto-discounts</li>
+          <li>✓ Flat rate forever — no overage fees</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section>
+    <div class="sec-eyebrow">FAQ</div>
+    <h2 class="sec-title">Common questions</h2>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h4>Does Refillo store customer names or addresses?</h4>
+        <p>No. Refillo never persists end-customer PII in our database. Reorder pages display only product information and enforce <code>no-referrer</code> and <code>noindex</code> headers.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Do I need Shopify Plus?</h4>
+        <p>No. Refillo works on all Shopify plans (Basic, Shopify, Advanced, and Plus) via Shopify App Proxy and standard checkout links.</p>
+      </div>
+      <div class="faq-item">
+        <h4>What happens if a previous item is sold out?</h4>
+        <p>Refillo queries live Shopify inventory when the shopper opens their link, automatically skips out-of-stock variants, and lets them check out cleanly.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Do I have to switch away from Klaviyo?</h4>
+        <p>Never. Refillo is built specifically to make your existing Klaviyo or Shopify Flow emails convert higher.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-inner">
+      <div>&copy; 2026 YUKU LLC — Refillo: 1-Tap Reorder Cart</div>
+      <div class="foot-links">
+        <a href="https://refillo-app.onrender.com/privacy">Privacy Policy</a>
+        <a href="https://refillo-app.onrender.com/support">Support</a>
+        <a href="mailto:info@yuku-jp.com">info@yuku-jp.com</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  const state = { a: 1, b: 1 };
+  function adj(k, d) {
+    state[k] = Math.max(0, state[k] + d);
+    document.getElementById('qty-' + k).textContent = state[k];
+    const sub = (state.a * 42 + state.b * 24) * 0.95;
+    document.getElementById('demo-sub').textContent = '$' + sub.toFixed(2);
+  }
+  function calcRoi() {
+    const orders = Number(document.getElementById('in-orders').value);
+    const aov = Number(document.getElementById('in-aov').value);
+    const lift = Number(document.getElementById('in-lift').value);
+    document.getElementById('lbl-orders').textContent = orders;
+    document.getElementById('lbl-aov').textContent = '$' + aov;
+    document.getElementById('lbl-lift').textContent = lift + '%';
+    const rev = Math.round(orders * aov * (lift / 100));
+    const mult = (rev / 39).toFixed(1);
+    document.getElementById('out-rev').textContent = '$' + rev.toLocaleString();
+    document.getElementById('out-mult').textContent = mult + '× return on $39/mo flat subscription';
+  }
+</script>
+</body>
+</html>
